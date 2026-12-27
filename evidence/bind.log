@@ -1,0 +1,12 @@
+def ThreeTokens.Claim : Prop :=
+∀ (m : ℕ),
+  3 ≤ m →
+    IsLeast
+      {n |
+        ∃ D,
+          (∀ u ∈ D, u.card = 3) ∧
+            (∀ (u : Finset (Fin 3 ⊕ Fin m)),
+                u.card = 3 → u ∈ D ∨ ∃ v ∈ D, ∃ i j, symmDiff u v = {Sum.inl i, Sum.inr j}) ∧
+              D.card = n}
+      (if m = 3 then 2 else if m = 4 then 5 else if m = 5 then 8 else (m + 1) ^ 2 / 4)
+'Token47.minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
