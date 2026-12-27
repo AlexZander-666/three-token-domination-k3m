@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying paper when using these results."
+title: "Domination in the three-token graph of K(3,m)"
+version: 1.0.0
+type: software
+authors:
+  - family-names: Zuo
+    given-names: Bowen
+    affiliation: East China University of Science and Technology
+    email: blackwhitez246@gmail.com
+  - family-names: Luo
+    given-names: Xiaojuan
+    affiliation: East China University of Science and Technology
+    email: luoxj@ecust.edu.cn
+contact:
+  - family-names: Luo
+    given-names: Xiaojuan
+    email: luoxj@ecust.edu.cn
+license: Apache-2.0

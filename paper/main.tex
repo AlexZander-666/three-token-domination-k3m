@@ -1,0 +1,241 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm,top=25mm,bottom=26mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor}
+\definecolor{ink}{RGB}{18,64,90}
+\usepackage[colorlinks,allcolors=ink,pdftitle={Domination in the three-token graph of K(3,m)},pdfauthor={Bowen Zuo and Xiaojuan Luo}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\pairs}[1]{\tbinom{#1}{2}}
+\newcommand{\trip}[1]{\tbinom{#1}{3}}
+\newcommand{\head}[1]{\par\medskip\noindent\textbf{#1}\enspace}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{1em}
+\pagestyle{myheadings}
+\markboth{}{\small\itshape B. Zuo and X. Luo\hfill Three-token domination\qquad}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries Domination in the three-token graph of \(K_{3,m}\)\par}
+\vspace{12pt}
+{\large Bowen Zuo \quad and \quad Xiaojuan Luo\textsuperscript{*}\par}
+\smallskip
+{\small East China University of Science and Technology, Shanghai, China\\
+\texttt{blackwhitez246@gmail.com}\quad
+\textsuperscript{*}\texttt{luoxj@ecust.edu.cn} (corresponding author)}
+\end{center}
+\begin{abstract}
+Three indistinguishable tokens occupy distinct vertices of a complete bipartite graph with shores of sizes three and \(m\). A move takes one token along an edge to a vacant vertex. We determine how many configurations suffice to put every configuration within one move of a chosen one. The minimum is \(\lfloor(m+1)^2/4\rfloor\) for \(m\ge6\), with values \(2,5,8\) for \(m=3,4,5\). The lower bound uses a graph of missing pairs. Tracking where chosen triples meet vertices without a chosen two-left configuration reduces every possible improvement for \(m\ge8\) to at most nine such vertices.
+\end{abstract}
+
+\section{The problem}
+Let \(X=\{x_1,x_2,x_3\}\) and \(Y=\{1,\ldots,m\}\) be disjoint. In \(F_3(K_{3,m})\) the vertices are the three-element subsets of \(X\cup Y\). Two vertices are adjacent precisely when their symmetric difference contains just one element of \(X\) and one of \(Y\). A set \(D\) dominates if each vertex belongs to \(D\) or has a neighbor in \(D\). Write \(\gamma\) for the least cardinality of such a set.
+
+\begin{theorem}\label{main}
+For every integer \(m\ge3\),
+\[
+ \gamma(F_3(K_{3,m}))=
+ \begin{cases}
+ 2,5,8 & m=3,4,5,\ \text{respectively},\\
+ q(q+1)&m=2q\ge6,\\
+ (q+1)^2&m=2q+1\ge7.
+ \end{cases}
+\]
+\end{theorem}
+Put \(P(t)=\binom t2\), \(M(t)=\lfloor t^2/4\rfloor\) and \(U(m)=P(m)-M(m)+m=\lfloor(m+1)^2/4\rfloor\).
+The three exceptions save \(2,1,1\) configurations relative to \(U(m)\).
+
+Chinman et al.~\cite[Thms.~1.1--1.2]{chin} give exact results for two tokens and general bounds for larger token numbers. For three tokens, Ben\'itez-Bobadilla et al.~\cite[Thm.~3.7]{ben} obtain \(P(m)-M(m)+m-2\) on \(K_{2,m}\) for \(m\ge4\). Their Remark~3.8 already gives our \(m=3\) case. Their Proposition~3.4 gives, in particular, \(1+P(m)-M(m)\) as a lower bound here. Their Theorem~1.5 concerns growing balanced shores. The general bounds in these papers leave room between the upper and lower estimates for the fixed three-vertex shore. We determine the value for every \(m\ge4\).
+
+We follow the projection onto pairs in \cite[proof of Thm.~3.7]{ben}. On the three-vertex shore, a chosen configuration with two left vertices over a right vertex misses one left label. Thus a right pair incident with that vertex may still require help, even when it already occurs in the projection.
+
+\newpage
+\section{Four layers and constructions}
+Write \(D_i\) for the members of \(D\) with \(i\) elements of \(X\). For \(e\in\pairs Y\) and \(v\in Y\), set
+\[
+ A_e=\{i\in X:e\cup\{i\}\in D_1\},\quad
+ B_v=\{L\in\pairs X:L\cup\{v\}\in D_2\},\quad c=\mathbf1_{X\in D}.
+\]
+Here \(\binom Yk\) denotes the family of \(k\)-subsets. Each move keeps two vertices and exchanges the third across the bipartition. Consequently domination is equivalent to the following four conditions.
+\begin{enumerate}
+\setlength{\itemsep}{1pt}
+\item Each \(Q\in\trip Y\) belongs to \(D_0\) or contains a pair \(e\) with \(A_e\ne\varnothing\).
+\item For each \(e=\{v,w\}\) and \(i\in X\), either \(i\in A_e\), some \(Q\in D_0\) contains \(e\), or some \(L\in B_v\cup B_w\) contains \(i\).
+\item For each \(v\in Y\) and \(L\in\pairs X\), either \(L\in B_v\), \(c=1\), or there exists a pair \(e\ni v\) with \(A_e\cap L\ne\varnothing\).
+\item Either \(c=1\) or some \(B_v\) is nonempty.
+\end{enumerate}
+Indeed, in condition 2 a move from a two-left configuration must retain \(i\) and one endpoint of \(e\). Conversely one exchanges the other left vertex for the other endpoint. The same move read backwards gives the one-left neighbors in condition 3. The two end layers allow only the indicated addition or removal of a single left vertex, besides self-selection.
+
+\head{A balanced construction.}
+For \(m\ge4\), split \(Y\) into \(G_1,G_2\) with sizes differing by at most one. For \(i=1,2\) choose
+\[
+ (X\setminus\{x_i\})\cup\{v\}\quad(v\in G_i),
+ \qquad \{x_i\}\cup e\quad(e\in\pairs{G_i}).
+\]
+There are \(M(m)\) cross pairs, giving total cost \(U(m)\). Every right triple contains a pair from one group. On such a pair the missing label is selected, and on a cross pair the two left pairs at its endpoints have union \(X\). Any unselected left pair above \(v\in G_i\) contains \(x_i\), and \(G_i\) contains another vertex to pair with \(v\). The last condition holds as well.
+
+\head{The exceptions.}
+In each case choose \(X\), which takes care of conditions 3 and 4. For \(m=3,4\) choose all right triples as well. For \(m=5\) add the following seven configurations, where juxtaposition denotes a set.
+\[
+ x_2x_3\,1,\quad x_3\,23,\quad x_1\,14,\quad x_1\,15,\quad
+ 123,\quad245,\quad345 .
+\]
+The three right triples miss just the pairs \(14,15\). Both have label \(x_1\) selected and receive the other labels from \(x_2x_3\,1\). Each of \(124,125,134,135,145,234,235\) contains one of \(14,15,23\). This proves all the upper bounds.
+
+\newpage
+\section{Counting missing pairs}
+The triangle estimates below also follow from the classical bounds collected
+in \cite[Lemma~3.6]{ben}. In particular the Lov\'asz--Simonovits bound there
+gives six triangles for seven vertices and fourteen edges. We include an
+elementary proof to keep the counting argument self-contained.
+\begin{lemma}\label{tri}
+Let a simple graph on \(t\) vertices have \(e\) edges and \(T\) triangles. Put \(K(t)=t\) for odd \(t\) and \(K(t)=t+2\) for even \(t\). Then
+\begin{equation}
+ 3T\ge K(t)(e-M(t)).\label{triineq}
+\end{equation}
+In particular \(e\le M(t)+T\). If \(t=7\) and \(e=14\), then \(T\ge6\).
+\end{lemma}
+\begin{proof}
+For an edge \(ij\) the number of common neighbors is at least \(g_i+g_j-t\), where \(g_i\) denotes degree. Sum over edges and put \(q=\lfloor t/2\rfloor\). Since each \((g_i-q)(g_i-q-1)\) is nonnegative,
+\[
+ 3T\ge\sum_i g_i^2-te\ge (4q+2-t)e-tq(q+1)=K(t)(e-M(t)).
+\]
+The consequence is immediate for \(t\ge3\), and direct for \(t\le2\).
+For seven vertices and fourteen edges, \(T\le5\) would give \(3T=15\) against a lower bound of 14. The degree products above are even, so all vanish. The degree sum is 28, forcing every degree to be four. Each edge has at least one common neighbor and exactly one edge has two. At an endpoint of that edge the sum over incident edges is five, whereas it counts each triangle at the vertex twice.
+\end{proof}
+
+Fix a dominating set \(D\). Let \(H\) be the graph on \(Y\) whose edges are the pairs \(e\) with \(A_e=\varnothing\). Write \(h=e(H)=M(m)+s\), where \(s\) may be negative. Define
+\[
+\begin{aligned}
+ Z&=\{v:B_v=\varnothing\}, & z&=|Z|, & r&=\sum_e (|A_e|-1)_+,\\
+ N&=Y\setminus Z, & n&=m-z, & b&=\sum_v(|B_v|-1)_+,\\
+ W&=\{v:|B_v|\ge2\}, & w&=|W|\le b, & d&=|D_0|,\quad u=|D_0\cap\trip Z|.
+\end{aligned}
+\]
+Here the positive part is \(x_+=\max(x,0)\). Let \(a,x,y\) count the edges of \(H\) inside \(Z\), across \(Z,N\), and inside \(N\), respectively. Counting \(D_1,D_2\) gives \(P(m)-h+r\) and \(m-z+b\), so
+\begin{equation}
+ |D|=U(m)-s-z+d+r+b+c. \label{cost}
+\end{equation}
+Every triangle of \(H\) must belong to \(D_0\) by condition 1. Thus, with \(T_H\) the number of these triangles, Lemma~\ref{tri} on \(H[Z]\) gives
+\begin{equation}
+ d\ge T_H,\qquad 0\le a\le P(z),\qquad K(z)(a-M(z))\le3u. \label{induced}
+\end{equation}
+
+\head{Pairs inside \(Z\).}
+A pair in \(Z\) contained in no chosen right triple needs all three labels by condition 2. This uses two units of \(r\). A triple inside \(Z\) contains three pairs from \(Z\) and any other triple at most one. Also, none of the \(P(z)-a\) nonedges in \(Z\) can occur in a forced triangle. Applying these observations separately gives
+\begin{equation}
+ P(z)\le d+2u+\fl{r/2},\qquad P(z)-a\le3(d-T_H)+\fl{r/2}.\label{pairs}
+\end{equation}
+
+\newpage
+\head{Cross pairs.}
+At most \(zw\) cross edges join \(Z\) to \(W\). On every other cross edge the endpoint in \(N\) has a single chosen left pair. Its omitted label cannot be supplied by either endpoint or by \(A_e\), so condition 2 forces a right triple through this edge. Let \(p\) count chosen triples contained in \(N\). Only mixed triples help with cross edges, each with two. In addition every triangle in \(H[N]\) is chosen, giving by Lemma~\ref{tri}
+\[
+ x\le zw+2(d-u-p),\qquad y\le M(n)+p .
+\]
+Adding and discarding the remaining term \(-p\) yields \(h\le a+zw+2(d-u)+M(n)\). Since \(M(m)-M(z)-M(n)=\lceil zn/2\rceil\) by parity, this gives
+\begin{equation}
+ a\ge M(z)+\ce{zn/2}+s-zw-2(d-u). \label{cut}
+\end{equation}
+
+\head{Two left vertices.}
+If \(c=0\), each \(v\in Z\) must see at least two distinct labels on incident pairs by condition 3. Otherwise a left pair disjoint from the set of at most one visible label is uncovered. Counting one incidence per endpoint in \(Z\) of each nonedge and at most two per excess label, we get \(2z\le z(m-1)-2a-x+2r\). Since \(y\le P(n)\), this implies
+\begin{equation}
+ c=0\quad\Longrightarrow\quad a+h-P(n)\le z(m-3)+2r. \label{mixed}
+\end{equation}
+
+\section{A bounded calculation for all orders}
+Suppose that \(D\) improves on Theorem~\ref{main}. Then \(|D|\le U(m)-\delta\), where \(\delta\) is 3 for \(m=3\), 2 for \(m=4,5\), and 1 otherwise. By \eqref{cost} and \(w\le b\),
+\begin{equation}
+ d+r+w+c+\delta\le z+s. \label{budget}
+\end{equation}
+Since \(s\le T_H\le d\), we have \(z\ge1\) and \(w\le z-1\). For \(m\ge4\), \(K(m)\ge5\), giving \(5s\le3d\le3(z+s)\), also valid when \(s<0\). For \(m=3\), \(s\le1\). Thus \(s\le3z\) always.
+
+For \(m\ge8\) we have \(K(m)\ge9\), so \(3s\le T_H\le d\). Substituting \(s\le d/3\) in \eqref{budget} gives \(2d+3r\le3(z-1)\). By \eqref{pairs} and \(u\le d\),
+\[
+ z(z-1)\le6d+r\le9(z-1).
+\]
+It follows that \(z\le9\), including \(z=1\). For this entire range of \(m\), replace \(n\) in \eqref{cut} by \(n_0=\max(0,8-z)\), omit \eqref{mixed}, and replace \(c\) by zero in the budget. Each change only relaxes the restrictions.
+
+For clarity we give the full calculation on the next page. The index \(j=8\) represents the entire infinite range, and \(j<8\) means \(m=j\). The variable \(t\) is a lower bound on \(T_H\), including the seven-vertex improvement in Lemma~\ref{tri}. The residual \(R=z+s-w-c-\delta-d\) is an upper bound on \(r\), so it can replace \(r\) in \eqref{pairs} and \eqref{mixed}. If \(j<8\) and \(z=j\), condition 4 forces \(c=1\).
+
+\newpage
+\head{Calculation.}
+All loop endpoints are inclusive. A reversed interval is empty. The interval for \(a\) intersects the bounds in \eqref{induced}--\eqref{mixed}. No step assumes that a surviving row is realizable.
+{\small
+\begin{verbatim}
+for j = 3,...,8:
+  delta = [3,2,2,1,1,1][j-3]                    (zero-based)
+  for z = 1,...,(9 if j=8 else j):
+    n0 = max(0,j-z)
+    for w = 0,...,z-1:
+      C = {0} if j=8 else ({1} if z=j else {0,1})
+      for c in C:
+        for s = w+c+delta-z,...,3*z:
+          t = max(0, 3*s if j=8 else ceil(K(j)*s/3))
+          if j=7 and s=2: t = 6
+          for d = t,...,z+s-w-c-delta:
+            R = z+s-w-c-delta-d
+            for u = 0,...,d:
+              if P(z) > d+2*u+floor(R/2): continue
+              L = max(0, P(z)-3*(d-t)-floor(R/2),
+                         M(z)+ceil(z*n0/2)+s-z*w-2*(d-u))
+              B = min(P(z), M(z)+floor(3*u/K(z)))
+              if j<8 and c=0:
+                B = min(B, z*(j-3)+2*R-M(j)-s+P(n0))
+              for a = L,...,B: emit(j,z,w,c,s,d,R,u,a)
+\end{verbatim}
+}
+The numbers of rows for \(j=3,\ldots,8\) are \(0,0,0,3,5,1\). The following table combines rows differing only in \(a\). In every row \(R=0\), so \(r=0\). In particular, every pair in \(Z\) must occur in some member of \(D_0\).
+\begin{center}
+\begin{tabular}{rrrrrrrrcl}
+\toprule
+\(j\)&\(z\)&\(w\)&\(c\)&\(s\)&\(d\)&\(R\)&\(u\)&\(a\)&Exclusion\\
+\midrule
+6&4&0&0&1&4&0&1&3&B\\
+6&4&1&0&0&2&0&2&4&A\\
+6&6&0&1&1&5&0&5&10&A\\
+7&5&1&0&1&4&0&3&7&A\\
+7&5&1&0&1&4&0&4&7 or 8&C\\
+7&6&1&0&1&5&0&5&9 or 10&A\\
+8&6&1&0&1&5&0&5&10&A\\
+\bottomrule
+\end{tabular}
+\end{center}
+\head{A. Local coverage.}
+For each \(v\in Z\), each of the \(d-u\) triples outside \(\binom Z3\) can cover at most one pair joining \(v\) to another vertex of \(Z\). Each internal triple through \(v\) covers two. Summing the minimum number of internal triples through each vertex gives
+\[
+ 3u\ge z\ce{(z-1-d+u)/2}=z\fl{(z-d+u)/2}.
+\]
+For \((z,d,u)=(4,2,2),(6,5,5),(5,4,3)\), respectively, this would require \(6\ge8\), \(15\ge18\), \(9\ge10\). This excludes six rows.
+
+\newpage
+\head{B. A forced triple through two outside vertices.}
+Here \(z=4,n=2,w=0,h=10,a=3,d=4,u=1\). The six internal pairs use the full capacity of one internal triple and three other triples. Thus each of the latter contains exactly two vertices of \(Z\), and no chosen right triple contains both vertices of \(N\). But \(x\le2(d-u)=6\), \(x+y=h-a=7\), and \(y\le1\). Hence \(x=6,y=1\). The two adjacent vertices of \(N\) have six neighbors counted with multiplicity among four vertices of \(Z\), so they have a common neighbor there. The resulting triangle forces a chosen triple containing both, a contradiction.
+
+\head{C. An independent neighborhood.}
+Here \(z=5,n=2,w=1,h=13,d=u=4\). Since all chosen right triples are internal, every cross edge meets the unique vertex of \(W\). It has at least \(13-8-1=4\) neighbors in \(Z\). These neighbors are independent in \(H\), since an edge would force a chosen triple outside \(Z\). Thus \(P(5)-a\ge P(4)=6\), whereas \(a\ge7\) leaves at most three nonedges. This excludes both rows and proves Theorem~\ref{main}.\hfill\(\square\)
+
+\section{Reproducibility}
+The accompanying Lean 4 development states the minimum directly over finite sets of three-element subsets of the disjoint union of the shores. The theorem \texttt{Token47.minimum} includes existence at the stated cost and the lower bound for every dominating set. The four-layer encoding stores a left pair by its omitted vertex. Only the entries \(A_e\) for actual pairs are read. The maps preserve cost, and the four conditions test exactly closed domination.
+
+The formal proof keeps \(b\) in the cost and uses \(zb\) in place of \(zw\) in the cross-edge bound. It retains the actual \(r,T_H\) and eliminates the integer inequalities directly. It does not assume the table. The files \texttt{arithmetic.py} and \texttt{independent.py} reproduce the table in two orders. For the second traversal \(0\le R<z\) follows from \(s\le d\), and \(d\le3z\) follows from \(s\le3z/2\) for \(m\ge4\) and \(s\le1\) otherwise.
+
+\head{Contributions.}
+Bowen Zuo provided the ideas, decisions and methods and coordinated the research. Xiaojuan Luo supervised the overall research direction. AI assisted with coding and related work, including proof checking and manuscript preparation.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{ben}
+G. Ben\'itez-Bobadilla, F. E. Contreras-Mendoza, S. G. G\'omez-Galicia and A. Trujillo-Negrete.
+\emph{Domination in token graphs of graphs with domination number two}.
+\href{https://arxiv.org/abs/2611.15124v1}{arXiv:2611.15124v1}, 11 November 2026.
+
+\bibitem{chin}
+N. Chinman, A. Cortijo, B. Pedroni, I. Seong and L. Stenger.
+\emph{The domination number of the \(k\)-token graph of the complete bipartite graph \(K_{m,n}\)}.
+\href{https://arxiv.org/abs/2610.28936v1}{arXiv:2610.28936v1}, 20 October 2026.
+\end{thebibliography}
+\end{document}
