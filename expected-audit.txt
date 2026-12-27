@@ -1,0 +1,693 @@
+def Token47.pairs : {Y : Type} → Finset Y → Finset (Finset Y) :=
+fun {Y} U => Finset.powersetCard 2 U
+def Token47.triples : {Y : Type} → Finset Y → Finset (Finset Y) :=
+fun {Y} U => Finset.powersetCard 3 U
+def Token47.exceptL : Token47.Left → Finset Token47.Left :=
+fun i => Finset.univ.erase i
+def Token47.zero : {Y : Type} → Finset Y → Token47.Cell Y :=
+fun {Y} Q => ∅.disjSum Q
+def Token47.one : {Y : Type} → Token47.Left → Finset Y → Token47.Cell Y :=
+fun {Y} i e => {i}.disjSum e
+def Token47.two : {Y : Type} → Token47.Left → Y → Token47.Cell Y :=
+fun {Y} j v => (Token47.exceptL j).disjSum {v}
+def Token47.three : (Y : Type) → Token47.Cell Y :=
+fun Y => Finset.univ.disjSum ∅
+def Token47.boundary : {Y : Type} → [DecidableEq Y] → [Fintype Y] → Finset (Finset Y) → Finset Y → Finset (Finset Y) :=
+fun {Y} [DecidableEq Y] [Fintype Y] F Z => {e ∈ F | ¬e ⊆ Z ∧ ¬e ⊆ Zᶜ}
+def Token47.across : {Y : Type} → [DecidableEq Y] → [Fintype Y] → Token47.Pick Y → Finset (Finset Y) :=
+fun {Y} [DecidableEq Y] [Fintype Y] S => Token47.boundary (Token47.holes S) (Token47.zeros S)
+def Token47.outer : {Y : Type} → [DecidableEq Y] → [Fintype Y] → Token47.Pick Y → Finset (Finset Y) :=
+fun {Y} [DecidableEq Y] [Fintype Y] S => Token47.within S.right (Token47.zeros S)ᶜ
+def Token47.far : {Y : Type} → [DecidableEq Y] → [Fintype Y] → Token47.Pick Y → Finset (Finset Y) :=
+fun {Y} [DecidableEq Y] [Fintype Y] S => Token47.within (Token47.holes S) (Token47.zeros S)ᶜ
+def Token47.bridge : {Y : Type} → [DecidableEq Y] → [Fintype Y] → Token47.Pick Y → Finset (Finset Y) :=
+fun {Y} [DecidableEq Y] [Fintype Y] S => Token47.boundary S.right (Token47.zeros S)
+def Token47.heavyPairs : {Y : Type} → [DecidableEq Y] → [Fintype Y] → Token47.Pick Y → Finset (Finset Y) :=
+fun {Y} [DecidableEq Y] [Fintype Y] S => Finset.image (fun p => {p.1, p.2}) (Token47.zeros S ×ˢ Token47.heavy S)
+def Token47.through : {Y : Type} → [DecidableEq Y] → Finset (Finset Y) → Y → Finset (Finset Y) :=
+fun {Y} [DecidableEq Y] F v => {x ∈ F | v ∈ x}
+def Token47.above : {Y : Type} → [DecidableEq Y] → Finset (Finset Y) → Finset Y → Finset (Finset Y) :=
+fun {Y} [DecidableEq Y] F e => {x ∈ F | e ⊆ x}
+def Token47.within : {Y : Type} → [DecidableEq Y] → Finset (Finset Y) → Finset Y → Finset (Finset Y) :=
+fun {Y} [DecidableEq Y] F U => {x ∈ F | x ⊆ U}
+def Token47.deg : {Y : Type} → [DecidableEq Y] → Finset (Finset Y) → Y → ℕ :=
+fun {Y} [DecidableEq Y] F v => (Token47.through F v).card
+def Token47.codeg : {Y : Type} → [DecidableEq Y] → Finset (Finset Y) → Finset Y → ℕ :=
+fun {Y} [DecidableEq Y] F e => (Token47.above F e).card
+def Token47.triangles : {Y : Type} → [DecidableEq Y] → Finset Y → Finset (Finset Y) → Finset (Finset Y) :=
+fun {Y} [DecidableEq Y] V E => {Q ∈ Token47.triples V | Token47.pairs Q ⊆ E}
+def Token47.groups : {Y : Type} → [DecidableEq Y] → [Fintype Y] → Finset Y → Token47.Pick Y :=
+fun {Y} [DecidableEq Y] [Fintype Y] G =>
+  { right := ∅, A := fun e => (if e ⊆ G then {0} else ∅) ∪ if e ⊆ Gᶜ then {1} else ∅,
+    B := fun v => {if v ∈ G then 0 else 1}, top := false }
+structure Token47.Pick (Y : Type) : Type
+number of parameters: 1
+fields:
+  Token47.Pick.right : Finset (Finset Y)
+  Token47.Pick.A : Finset Y → Finset Token47.Left
+  Token47.Pick.B : Y → Finset Token47.Left
+  Token47.Pick.top : Bool
+constructor:
+  Token47.Pick.mk {Y : Type} (right : Finset (Finset Y)) (A : Finset Y → Finset Token47.Left)
+    (B : Y → Finset Token47.Left) (top : Bool) : Token47.Pick Y
+def Token47.Legal : {Y : Type} → Token47.Pick Y → Prop :=
+fun {Y} S => ∀ Q ∈ S.right, Q.card = 3
+structure Token47.Covers {Y : Type} (S : Token47.Pick Y) : Prop
+number of parameters: 2
+fields:
+  Token47.Covers.right : ∀ (Q : Finset Y), Q.card = 3 → Q ∈ S.right ∨ ∃ e ∈ Token47.pairs Q, (S.A e).Nonempty
+  Token47.Covers.first : ∀ (e : Finset Y),
+      e.card = 2 → ∀ (i : Token47.Left), i ∈ S.A e ∨ (∃ Q ∈ S.right, e ⊆ Q) ∨ ∃ v ∈ e, ∃ j ∈ S.B v, i ≠ j
+  Token47.Covers.second : ∀ (v : Y) (j : Token47.Left),
+      j ∈ S.B v ∨ S.top = true ∨ ∃ e, e.card = 2 ∧ v ∈ e ∧ ∃ i ∈ S.A e, i ≠ j
+  Token47.Covers.last : S.top = true ∨ ∃ v, (S.B v).Nonempty
+constructor:
+  Token47.Covers.mk {Y : Type} {S : Token47.Pick Y}
+    (right : ∀ (Q : Finset Y), Q.card = 3 → Q ∈ S.right ∨ ∃ e ∈ Token47.pairs Q, (S.A e).Nonempty)
+    (first :
+      ∀ (e : Finset Y),
+        e.card = 2 → ∀ (i : Token47.Left), i ∈ S.A e ∨ (∃ Q ∈ S.right, e ⊆ Q) ∨ ∃ v ∈ e, ∃ j ∈ S.B v, i ≠ j)
+    (second : ∀ (v : Y) (j : Token47.Left), j ∈ S.B v ∨ S.top = true ∨ ∃ e, e.card = 2 ∧ v ∈ e ∧ ∃ i ∈ S.A e, i ≠ j)
+    (last : S.top = true ∨ ∃ v, (S.B v).Nonempty) : Token47.Covers S
+structure Token47.Represents {Y : Type} (S : Token47.Pick Y) (D : Finset (Token47.Cell Y)) : Prop
+number of parameters: 3
+fields:
+  Token47.Represents.legal : Token47.Legal S
+  Token47.Represents.valid : ∀ p ∈ D, Finset.card p = 3
+  Token47.Represents.right : ∀ (Q : Finset Y), Q.card = 3 → (Token47.zero Q ∈ D ↔ Q ∈ S.right)
+  Token47.Represents.first : ∀ (e : Finset Y), e.card = 2 → ∀ (i : Token47.Left), Token47.one i e ∈ D ↔ i ∈ S.A e
+  Token47.Represents.second : ∀ (v : Y) (j : Token47.Left), Token47.two j v ∈ D ↔ j ∈ S.B v
+  Token47.Represents.last : Token47.three Y ∈ D ↔ S.top = true
+constructor:
+  Token47.Represents.mk {Y : Type} {S : Token47.Pick Y} {D : Finset (Token47.Cell Y)} (legal : Token47.Legal S)
+    (valid : ∀ p ∈ D, Finset.card p = 3) (right : ∀ (Q : Finset Y), Q.card = 3 → (Token47.zero Q ∈ D ↔ Q ∈ S.right))
+    (first : ∀ (e : Finset Y), e.card = 2 → ∀ (i : Token47.Left), Token47.one i e ∈ D ↔ i ∈ S.A e)
+    (second : ∀ (v : Y) (j : Token47.Left), Token47.two j v ∈ D ↔ j ∈ S.B v)
+    (last : Token47.three Y ∈ D ↔ S.top = true) : Token47.Represents S D
+structure Token47.Ledger (m z b c d u r h a t : ℕ) : Prop
+number of parameters: 10
+fields:
+  Token47.Ledger.zle : z ≤ m
+  Token47.Ledger.hle : h ≤ Token47.P m
+  Token47.Ledger.cle : c ≤ 1
+  Token47.Ledger.allZ : z = m → c = 1
+  Token47.Ledger.ule : u ≤ d
+  Token47.Ledger.force : t ≤ d
+  Token47.Ledger.bound : Token47.K m * h ≤ 3 * t + Token47.K m * Token47.M m
+  Token47.Ledger.strict7 : m = 7 → h = 14 → 6 ≤ t
+  Token47.Ledger.inside : Token47.K z * a ≤ 3 * u + Token47.K z * Token47.M z
+  Token47.Ledger.ale : a ≤ Token47.P z
+  Token47.Ledger.pair : 2 * Token47.P z ≤ 2 * d + 4 * u + r
+  Token47.Ledger.nonEdge : 2 * Token47.P z + 6 * t ≤ 2 * a + 6 * d + r
+  Token47.Ledger.cut : h + 2 * u ≤ a + Token47.M (m - z) + z * b + 2 * d
+  Token47.Ledger.mixed : c = 0 → a + h ≤ z * (m - 3) + 2 * r + Token47.P (m - z)
+  Token47.Ledger.localCount : r = 0 → z * ((z + u - d) / 2) ≤ 3 * u
+  Token47.Ledger.six : m = 6 → z = 4 → b = 0 → h = 10 → d = 4 → u = 1 → r = 0 → a = 3 → False
+  Token47.Ledger.seven : m = 7 → z = 5 → b = 1 → h = 13 → d = 4 → u = 4 → 7 ≤ a → a ≤ 8 → False
+constructor:
+  Token47.Ledger.mk {m z b c d u r h a t : ℕ} (zle : z ≤ m) (hle : h ≤ Token47.P m) (cle : c ≤ 1) (allZ : z = m → c = 1)
+    (ule : u ≤ d) (force : t ≤ d) (bound : Token47.K m * h ≤ 3 * t + Token47.K m * Token47.M m)
+    (strict7 : m = 7 → h = 14 → 6 ≤ t) (inside : Token47.K z * a ≤ 3 * u + Token47.K z * Token47.M z)
+    (ale : a ≤ Token47.P z) (pair : 2 * Token47.P z ≤ 2 * d + 4 * u + r)
+    (nonEdge : 2 * Token47.P z + 6 * t ≤ 2 * a + 6 * d + r) (cut : h + 2 * u ≤ a + Token47.M (m - z) + z * b + 2 * d)
+    (mixed : c = 0 → a + h ≤ z * (m - 3) + 2 * r + Token47.P (m - z))
+    (localCount : r = 0 → z * ((z + u - d) / 2) ≤ 3 * u)
+    (six : m = 6 → z = 4 → b = 0 → h = 10 → d = 4 → u = 1 → r = 0 → a = 3 → False)
+    (seven : m = 7 → z = 5 → b = 1 → h = 13 → d = 4 → u = 4 → 7 ≤ a → a ≤ 8 → False) :
+    Token47.Ledger m z b c d u r h a t
+def Token47.stars : {Y : Type} → [DecidableEq Y] → [Fintype Y] → Y → Finset (Finset Y) :=
+fun {Y} [DecidableEq Y] [Fintype Y] v => Token47.through (Token47.pairs Finset.univ) v
+def Token47.incidentExtra : {Y : Type} → [DecidableEq Y] → [Fintype Y] → Token47.Pick Y → Y → ℕ :=
+fun {Y} [DecidableEq Y] [Fintype Y] S v => ∑ e ∈ Token47.stars v, ((S.A e).card - 1)
+def Token47.Up : {Y : Type} → Finset Y → Finset Y → Prop :=
+fun {Y} s t => s ⊆ t ∧ s.card + 1 = t.card
+def Token47.nbr : {Y : Type} → [DecidableEq Y] → Finset Y → Finset (Finset Y) → Y → Finset Y :=
+fun {Y} [DecidableEq Y] V E x => {y ∈ V | {x, y} ∈ E}
+def Token47.Pull : {Y : Type} → [DecidableEq Y] → [Fintype Y] → Finset (Token47.Cell Y) → Token47.Pick Y :=
+fun {Y} [DecidableEq Y] [Fintype Y] D =>
+  { right := {Q ∈ Token47.triples Finset.univ | Token47.zero Q ∈ D}, A := fun e => {i | Token47.one i e ∈ D},
+    B := fun v => {j | Token47.two j v ∈ D}, top := decide (Token47.three Y ∈ D) }
+def Token47.pack0 : {Y : Type} → [DecidableEq Y] → Token47.Pick Y → Finset (Token47.Cell Y) :=
+fun {Y} [DecidableEq Y] S => Finset.image Token47.zero S.right
+def Token47.pack1 : {Y : Type} → [DecidableEq Y] → [Fintype Y] → Token47.Pick Y → Finset (Token47.Cell Y) :=
+fun {Y} [DecidableEq Y] [Fintype Y] S =>
+  (Token47.pairs Finset.univ).biUnion fun e => Finset.image (fun i => Token47.one i e) (S.A e)
+def Token47.pack2 : {Y : Type} → [DecidableEq Y] → [Fintype Y] → Token47.Pick Y → Finset (Token47.Cell Y) :=
+fun {Y} [DecidableEq Y] [Fintype Y] S => Finset.univ.biUnion fun v => Finset.image (fun j => Token47.two j v) (S.B v)
+def Token47.pack3 : {Y : Type} → Token47.Pick Y → Finset (Token47.Cell Y) :=
+fun {Y} S => if S.top = true then {Token47.three Y} else ∅
+def Token47.Pack : {Y : Type} → [DecidableEq Y] → [Fintype Y] → Token47.Pick Y → Finset (Token47.Cell Y) :=
+fun {Y} [DecidableEq Y] [Fintype Y] S => Token47.pack0 S ∪ Token47.pack1 S ∪ Token47.pack2 S ∪ Token47.pack3 S
+def Token47.cost : {Y : Type} → [Fintype Y] → Token47.Pick Y → ℕ :=
+fun {Y} [Fintype Y] S => S.right.card + ∑ e ∈ Token47.pairs Finset.univ, (S.A e).card + ∑ v, (S.B v).card + S.top.toNat
+def Token47.missed : {Y : Type} → [DecidableEq Y] → [Fintype Y] → Token47.Pick Y → Finset (Finset Y) :=
+fun {Y} [DecidableEq Y] [Fintype Y] S => {e ∈ Token47.pairs (Token47.zeros S) | ¬∃ Q ∈ S.right, e ⊆ Q}
+def Token47.holes : {Y : Type} → [Fintype Y] → Token47.Pick Y → Finset (Finset Y) :=
+fun {Y} [Fintype Y] S => {e ∈ Token47.pairs Finset.univ | (S.A e).card = 0}
+def Token47.zeros : {Y : Type} → [Fintype Y] → Token47.Pick Y → Finset Y :=
+fun {Y} [Fintype Y] S => {v | (S.B v).card = 0}
+def Token47.heavy : {Y : Type} → [Fintype Y] → Token47.Pick Y → Finset Y :=
+fun {Y} [Fintype Y] S => {v | 2 ≤ (S.B v).card}
+def Token47.extra : {Y : Type} → [Fintype Y] → Token47.Pick Y → ℕ :=
+fun {Y} [Fintype Y] S => ∑ e ∈ Token47.pairs Finset.univ, ((S.A e).card - 1)
+def Token47.doubleExtra : {Y : Type} → [Fintype Y] → Token47.Pick Y → ℕ :=
+fun {Y} [Fintype Y] S => ∑ v, ((S.B v).card - 1)
+def Token47.inner : {Y : Type} → [DecidableEq Y] → [Fintype Y] → Token47.Pick Y → Finset (Finset Y) :=
+fun {Y} [DecidableEq Y] [Fintype Y] S => Token47.within S.right (Token47.zeros S)
+def Token47.deep : {Y : Type} → [DecidableEq Y] → [Fintype Y] → Token47.Pick Y → Finset (Finset Y) :=
+fun {Y} [DecidableEq Y] [Fintype Y] S => Token47.within (Token47.holes S) (Token47.zeros S)
+def Token47.forced : {Y : Type} → [DecidableEq Y] → [Fintype Y] → Token47.Pick Y → Finset (Finset Y) :=
+fun {Y} [DecidableEq Y] [Fintype Y] S => Token47.triangles Finset.univ (Token47.holes S)
+def Token47.linkZ : {Y : Type} → [DecidableEq Y] → [Fintype Y] → Token47.Pick Y → Y → Finset Y :=
+fun {Y} [DecidableEq Y] [Fintype Y] S v => {z ∈ Token47.zeros S | {z, v} ∈ Token47.holes S}
+def Token47.fan : {Y : Type} → [DecidableEq Y] → [Fintype Y] → Token47.Pick Y → Y → Finset (Finset Y) :=
+fun {Y} [DecidableEq Y] [Fintype Y] S v => Finset.image (fun z => {z, v}) (Token47.linkZ S v)
+def Token47.ends : (m : ℕ) → Token47.Pick (Fin m) :=
+fun m => { right := Token47.triples Finset.univ, A := fun x => ∅, B := fun x => ∅, top := true }
+def Token47.five : Token47.Pick (Fin 5) :=
+{ right := {{0, 1, 2}, {1, 3, 4}, {2, 3, 4}},
+  A := fun e => if e = {1, 2} then {2} else if e = {0, 3} ∨ e = {0, 4} then {0} else ∅,
+  B := fun v => if v = 0 then {0} else ∅, top := true }
+@[reducible] def Token47.Left : Type :=
+Fin 3
+@[reducible] def Token47.Cell : Type → Type :=
+fun Y => Finset (Token47.Left ⊕ Y)
+def Token47.Adj : {Y : Type} → [DecidableEq Y] → Token47.Cell Y → Token47.Cell Y → Prop :=
+fun {Y} [DecidableEq Y] p q => ∃ i y, symmDiff p q = {Sum.inl i, Sum.inr y}
+def Token47.Dominates : {Y : Type} → [DecidableEq Y] → Finset (Token47.Cell Y) → Prop :=
+fun {Y} [DecidableEq Y] D =>
+  (∀ q ∈ D, Finset.card q = 3) ∧ ∀ (p : Token47.Cell Y), Finset.card p = 3 → p ∈ D ∨ ∃ q ∈ D, Token47.Adj p q
+def Token47.answer : ℕ → ℕ :=
+fun m => if m = 3 then 2 else if m = 4 then 5 else if m = 5 then 8 else (m + 1) ^ 2 / 4
+def Token47.Exact : ℕ → Prop :=
+fun m =>
+  (∃ D, Token47.Dominates D ∧ D.card = Token47.answer m) ∧
+    ∀ (D : Finset (Token47.Cell (Fin m))), Token47.Dominates D → Token47.answer m ≤ D.card
+def Token47.P : ℕ → ℕ :=
+fun n => n * (n - 1) / 2
+def Token47.M : ℕ → ℕ :=
+fun n => n * n / 4
+def Token47.K : ℕ → ℕ :=
+fun n => if n % 2 = 0 then n + 2 else n
+Token47.mem_pairs {Y : Type} {e U : Finset Y} : e ∈ Token47.pairs U ↔ e ⊆ U ∧ e.card = 2
+'Token47.mem_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.mem_triples {Y : Type} {Q U : Finset Y} : Q ∈ Token47.triples U ↔ Q ⊆ U ∧ Q.card = 3
+'Token47.mem_triples' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.sizePairs {Y : Type} (U : Finset Y) : (Token47.pairs U).card = Token47.P U.card
+'Token47.sizePairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.omit_card (i : Token47.Left) : (Token47.exceptL i).card = 2
+'Token47.omit_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.mem_omit {i j : Token47.Left} : i ∈ Token47.exceptL j ↔ i ≠ j
+'Token47.mem_omit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.omit_eq {i j : Token47.Left} : Token47.exceptL i = Token47.exceptL j ↔ i = j
+'Token47.omit_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.zero_eq {Y : Type} {Q R : Finset Y} : Token47.zero Q = Token47.zero R ↔ Q = R
+'Token47.zero_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.one_eq {Y : Type} {i j : Token47.Left} {e f : Finset Y} : Token47.one i e = Token47.one j f ↔ i = j ∧ e = f
+'Token47.one_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.two_eq {Y : Type} {i j : Token47.Left} {v w : Y} : Token47.two i v = Token47.two j w ↔ i = j ∧ v = w
+'Token47.two_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.lzero {Y : Type} (Q : Finset Y) : (Finset.toLeft (Token47.zero Q)).card = 0
+'Token47.lzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.lone {Y : Type} (i : Token47.Left) (e : Finset Y) : (Finset.toLeft (Token47.one i e)).card = 1
+'Token47.lone' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.ltwo {Y : Type} (j : Token47.Left) (v : Y) : (Finset.toLeft (Token47.two j v)).card = 2
+'Token47.ltwo' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.lthree {Y : Type} : (Finset.toLeft (Token47.three Y)).card = 3
+'Token47.lthree' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.szero {Y : Type} (Q : Finset Y) : Finset.card (Token47.zero Q) = Q.card
+'Token47.szero' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.sone {Y : Type} (i : Token47.Left) (e : Finset Y) : Finset.card (Token47.one i e) = 1 + e.card
+'Token47.sone' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.stwo {Y : Type} (j : Token47.Left) (v : Y) : Finset.card (Token47.two j v) = 3
+'Token47.stwo' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.sthree {Y : Type} : Finset.card (Token47.three Y) = 3
+'Token47.sthree' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.classify {Y : Type} {p : Token47.Cell Y} (hp : Finset.card p = 3) :
+  (∃ Q, Q.card = 3 ∧ p = Token47.zero Q) ∨
+    (∃ i e, e.card = 2 ∧ p = Token47.one i e) ∨ (∃ j v, p = Token47.two j v) ∨ p = Token47.three Y
+'Token47.classify' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.gap {Y : Type} [DecidableEq Y] {p q : Token47.Cell Y} (h : Token47.Adj p q) :
+  (Finset.toLeft p).card + 1 = (Finset.toLeft q).card ∨ (Finset.toLeft q).card + 1 = (Finset.toLeft p).card
+'Token47.gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.step01 {Y : Type} [DecidableEq Y] {Q e : Finset Y} {i : Token47.Left} (hq : Q.card = 3) (he : e.card = 2) :
+  Token47.Adj (Token47.zero Q) (Token47.one i e) ↔ e ⊆ Q
+'Token47.step01' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.step12 {Y : Type} [DecidableEq Y] {e : Finset Y} {v : Y} {i j : Token47.Left} (he : e.card = 2) :
+  Token47.Adj (Token47.one i e) (Token47.two j v) ↔ v ∈ e ∧ i ≠ j
+'Token47.step12' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.step23 {Y : Type} [DecidableEq Y] (j : Token47.Left) (v : Y) : Token47.Adj (Token47.two j v) (Token47.three Y)
+'Token47.step23' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.mem_boundary {Y : Type} [DecidableEq Y] [Fintype Y] {F : Finset (Finset Y)} {e Z : Finset Y} :
+  e ∈ Token47.boundary F Z ↔ e ∈ F ∧ ¬e ⊆ Z ∧ ¬e ⊆ Zᶜ
+'Token47.mem_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.splitCard {Y : Type} [DecidableEq Y] [Fintype Y] {F : Finset (Finset Y)} (Z : Finset Y)
+  (hf : ∀ e ∈ F, e.Nonempty) :
+  (Token47.within F Z).card + (Token47.within F Zᶜ).card + (Token47.boundary F Z).card = F.card
+'Token47.splitCard' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.cutRep {Y : Type} [DecidableEq Y] [Fintype Y] {e Z : Finset Y} (hc : e.card = 2) (h : ¬e ⊆ Z) (h' : ¬e ⊆ Zᶜ) :
+  ∃ v ∈ Z, ∃ w ∈ Zᶜ, e = {v, w}
+'Token47.cutRep' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.mixedPairs {Y : Type} [DecidableEq Y] [Fintype Y] {Q : Finset Y} (Z : Finset Y) (hq : Q.card = 3) :
+  (Token47.boundary (Token47.pairs Q) Z).card ≤ 2
+'Token47.mixedPairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.holesSplit {Y : Type} [DecidableEq Y] [Fintype Y] (S : Token47.Pick Y) :
+  (Token47.deep S).card + (Token47.far S).card + (Token47.across S).card = (Token47.holes S).card
+'Token47.holesSplit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.rightSplit {Y : Type} [DecidableEq Y] [Fintype Y] {S : Token47.Pick Y} (l : Token47.Legal S) :
+  (Token47.inner S).card + (Token47.outer S).card + (Token47.bridge S).card = S.right.card
+'Token47.rightSplit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.acrossRep {Y : Type} [DecidableEq Y] [Fintype Y] {S : Token47.Pick Y} {e : Finset Y}
+  (he : e ∈ Token47.across S) : ∃ v ∈ Token47.zeros S, ∃ w ∈ (Token47.zeros S)ᶜ, e = {v, w}
+'Token47.acrossRep' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.heavyDisjoint {Y : Type} [Fintype Y] {S : Token47.Pick Y} {v : Y} (hv : v ∈ Token47.zeros S) :
+  v ∉ Token47.heavy S
+'Token47.heavyDisjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.acrossWithin {Y : Type} [DecidableEq Y] [Fintype Y] {S : Token47.Pick Y} {Q e : Finset Y}
+  (he : e ∈ Token47.across S) (hq : Q ∈ S.right) (hs : e ⊆ Q) :
+  Q ∈ Token47.bridge S ∧ e ∈ Token47.boundary (Token47.pairs Q) (Token47.zeros S)
+'Token47.acrossWithin' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.heavyPairsBound {Y : Type} [DecidableEq Y] [Fintype Y] (S : Token47.Pick Y) :
+  (Token47.heavyPairs S).card ≤ (Token47.zeros S).card * Token47.doubleExtra S
+'Token47.heavyPairsBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.acrossBound {Y : Type} [DecidableEq Y] [Fintype Y] {S : Token47.Pick Y} (l : Token47.Legal S)
+  (h : Token47.Covers S) :
+  (Token47.across S).card ≤ (Token47.zeros S).card * Token47.doubleExtra S + 2 * (Token47.bridge S).card
+'Token47.acrossBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.farBound {Y : Type} [DecidableEq Y] [Fintype Y] {S : Token47.Pick Y} (h : Token47.Covers S) :
+  (Token47.far S).card ≤ Token47.M (Fintype.card Y - (Token47.zeros S).card) + (Token47.outer S).card
+'Token47.farBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.farCap {Y : Type} [DecidableEq Y] [Fintype Y] (S : Token47.Pick Y) :
+  (Token47.far S).card ≤ Token47.P (Fintype.card Y - (Token47.zeros S).card)
+'Token47.farCap' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.cutBound {Y : Type} [DecidableEq Y] [Fintype Y] {S : Token47.Pick Y} (l : Token47.Legal S)
+  (h : Token47.Covers S) :
+  (Token47.holes S).card + 2 * (Token47.inner S).card ≤
+    (Token47.deep S).card + Token47.M (Fintype.card Y - (Token47.zeros S).card) +
+        (Token47.zeros S).card * Token47.doubleExtra S +
+      2 * S.right.card
+'Token47.cutBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.toLedger {Y : Type} [DecidableEq Y] [Fintype Y] {S : Token47.Pick Y} (l : Token47.Legal S)
+  (h : Token47.Covers S) (hm : 3 ≤ Fintype.card Y) :
+  Token47.Ledger (Fintype.card Y) (Token47.zeros S).card (Token47.doubleExtra S) S.top.toNat S.right.card
+    (Token47.inner S).card (Token47.extra S) (Token47.holes S).card (Token47.deep S).card (Token47.forced S).card
+'Token47.toLedger' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.lowerGeneral {Y : Type} [DecidableEq Y] [Fintype Y] (hm : 3 ≤ Fintype.card Y) (D : Finset (Token47.Cell Y))
+  (h : Token47.Dominates D) : Token47.answer (Fintype.card Y) ≤ D.card
+'Token47.lowerGeneral' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.lower (m : ℕ) (hm : 3 ≤ m) (D : Finset (Token47.Cell (Fin m))) (h : Token47.Dominates D) :
+  Token47.answer m ≤ D.card
+'Token47.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.exact_all (m : ℕ) (hm : 3 ≤ m) : Token47.Exact m
+'Token47.exact_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.transpose {A B : Type} (S : Finset A) (T : Finset B) (rel : A → B → Prop)
+  [(i : A) → (j : B) → Decidable (rel i j)] (f : A → B → ℕ) :
+  ∑ i ∈ S, ∑ j ∈ T with rel i j, f i j = ∑ j ∈ T, ∑ i ∈ S with rel i j, f i j
+'Token47.transpose' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.transposeCard {A B : Type} (S : Finset A) (T : Finset B) (rel : A → B → Prop)
+  [(i : A) → (j : B) → Decidable (rel i j)] : ∑ i ∈ S, {j ∈ T | rel i j}.card = ∑ j ∈ T, {i ∈ S | rel i j}.card
+'Token47.transposeCard' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.mem_through {Y : Type} [DecidableEq Y] {F : Finset (Finset Y)} {v : Y} {e : Finset Y} :
+  e ∈ Token47.through F v ↔ e ∈ F ∧ v ∈ e
+'Token47.mem_through' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.mem_above {Y : Type} [DecidableEq Y] {F : Finset (Finset Y)} {p e : Finset Y} :
+  e ∈ Token47.above F p ↔ e ∈ F ∧ p ⊆ e
+'Token47.mem_above' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.mem_within {Y : Type} [DecidableEq Y] {F : Finset (Finset Y)} {p e : Finset Y} :
+  e ∈ Token47.within F p ↔ e ∈ F ∧ e ⊆ p
+'Token47.mem_within' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.mem_triangles {Y : Type} [DecidableEq Y] {V : Finset Y} {E : Finset (Finset Y)} {Q : Finset Y} :
+  Q ∈ Token47.triangles V E ↔ (Q ⊆ V ∧ Q.card = 3) ∧ Token47.pairs Q ⊆ E
+'Token47.mem_triangles' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.through_eq {Y : Type} [DecidableEq Y] {v : Y} {F : Finset (Finset Y)} (U : Finset Y) :
+  Token47.through (Token47.within F U) v = Token47.within (Token47.through F v) U
+'Token47.through_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.through_sub {Y : Type} [DecidableEq Y] (F : Finset (Finset Y)) (v : Y) : Token47.through F v ⊆ F
+'Token47.through_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.within_sub {Y : Type} [DecidableEq Y] (F : Finset (Finset Y)) (U : Finset Y) : Token47.within F U ⊆ F
+'Token47.within_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.above_sub {Y : Type} [DecidableEq Y] (F : Finset (Finset Y)) (e : Finset Y) : Token47.above F e ⊆ F
+'Token47.above_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.restrictPairs {Y : Type} [DecidableEq Y] {V U : Finset Y} {E : Finset (Finset Y)} (hE : E ⊆ Token47.pairs V) :
+  Token47.within E U ⊆ Token47.pairs U
+'Token47.restrictPairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.inV {Y : Type} [DecidableEq Y] {V : Finset Y} {F : Finset (Finset Y)} (h : ∀ e ∈ F, e ⊆ V) (f : Y → ℕ) :
+  ∑ v ∈ V, Token47.deg F v * f v = ∑ e ∈ F, ∑ v ∈ e, f v
+'Token47.inV' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.degSum {Y : Type} [DecidableEq Y] {V : Finset Y} {F : Finset (Finset Y)} {k : ℕ}
+  (h : ∀ e ∈ F, e ⊆ V ∧ e.card = k) : ∑ v ∈ V, Token47.deg F v = k * F.card
+'Token47.degSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.codegSum {Y : Type} [DecidableEq Y] (F T : Finset (Finset Y)) :
+  ∑ e ∈ F, Token47.codeg T e = ∑ Q ∈ T, (Token47.within F Q).card
+'Token47.codegSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.triangleWithin {Y : Type} [DecidableEq Y] {V : Finset Y} {E : Finset (Finset Y)} (hE : E ⊆ Token47.pairs V)
+  {Q : Finset Y} (hQ : Q ∈ Token47.triangles V E) : Token47.within E Q = Token47.pairs Q
+'Token47.triangleWithin' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.triangleSum {Y : Type} [DecidableEq Y] {V : Finset Y} {E : Finset (Finset Y)} (hE : E ⊆ Token47.pairs V) :
+  ∑ e ∈ E, Token47.codeg (Token47.triangles V E) e = 3 * (Token47.triangles V E).card
+'Token47.triangleSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.inGroup {Y : Type} [DecidableEq Y] [Fintype Y] {G e : Finset Y} (h : e ⊆ G) : 0 ∈ (Token47.groups G).A e
+'Token47.inGroup' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.offGroup {Y : Type} [DecidableEq Y] [Fintype Y] {G e : Finset Y} (h : e ⊆ Gᶜ) : 1 ∈ (Token47.groups G).A e
+'Token47.offGroup' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.groupsCover {Y : Type} [DecidableEq Y] [Fintype Y] {G : Finset Y} (hg : 2 ≤ G.card) (hk : 2 ≤ Gᶜ.card) :
+  Token47.Covers (Token47.groups G)
+'Token47.groupsCover' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.sumSubsets {Y : Type} [DecidableEq Y] [Fintype Y] (G : Finset Y) :
+  (∑ e ∈ Token47.pairs Finset.univ, if e ⊆ G then 1 else 0) = Token47.P G.card
+'Token47.sumSubsets' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.groupCost {Y : Type} [DecidableEq Y] [Fintype Y] (G : Finset Y) :
+  Token47.cost (Token47.groups G) = Token47.P G.card + Token47.P Gᶜ.card + Fintype.card Y
+'Token47.groupCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.balancedCost {m : ℕ} (hm : 6 ≤ m) : Token47.P (m / 2) + Token47.P (m - m / 2) + m = Token47.answer m
+'Token47.balancedCost' depends on axioms: [propext, Quot.sound]
+Token47.upperLarge (m : ℕ) (hm : 6 ≤ m) : ∃ D, Token47.Dominates D ∧ D.card = Token47.answer m
+'Token47.upperLarge' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.sqMod (m : ℕ) : m * m % 4 = m % 2
+'Token47.sqMod' depends on axioms: [propext, Quot.sound]
+Token47.answer_add_M {m : ℕ} (hm : 6 ≤ m) : Token47.answer m + Token47.M m = Token47.P m + m
+'Token47.answer_add_M' depends on axioms: [propext, Quot.sound]
+Token47.cutM {m z : ℕ} (hz : z ≤ m) : 2 * Token47.M (m - z) + 2 * Token47.M z + z * (m - z) ≤ 2 * Token47.M m
+'Token47.cutM' depends on axioms: [propext, Quot.sound]
+Token47.bigTriangle {m z b c d u r h a t : ℕ} (hm : 8 ≤ m) (L : Token47.Ledger m z b c d u r h a t) :
+  3 * h ≤ t + 3 * Token47.M m
+'Token47.bigTriangle' depends on axioms: [propext, Quot.sound]
+Token47.twoP (m : ℕ) : 2 * Token47.P m + m = m * m
+'Token47.twoP' depends on axioms: [propext, Quot.sound]
+Token47.large {m z b c d u r h a t : ℕ} (L : Token47.Ledger m z b c d u r h a t) (hm : 8 ≤ m) :
+  Token47.answer m + h + z ≤ Token47.P m + m + d + r + b + c
+'Token47.large' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.ledgerLower {m z b c d u r h a t : ℕ} (L : Token47.Ledger m z b c d u r h a t) (hm : 3 ≤ m) :
+  Token47.answer m + h + z ≤ Token47.P m + m + d + r + b + c
+'Token47.ledgerLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.onlyHeavy {Y : Type} [DecidableEq Y] [Fintype Y] {S : Token47.Pick Y} (h : Token47.Covers S)
+  (hi : S.right = Token47.inner S) {z v : Y} (hz : z ∈ Token47.zeros S) (hv : v ∈ (Token47.zeros S)ᶜ)
+  (he : {z, v} ∈ Token47.holes S) : v ∈ Token47.heavy S
+'Token47.onlyHeavy' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.allInnerFan {Y : Type} [DecidableEq Y] [Fintype Y] {S : Token47.Pick Y} (h : Token47.Covers S)
+  (hi : S.right = Token47.inner S) (hb : Token47.doubleExtra S ≤ 1) (ha : 0 < (Token47.across S).card) :
+  ∃ v ∈ (Token47.zeros S)ᶜ, (Token47.across S).card ≤ (Token47.linkZ S v).card
+'Token47.allInnerFan' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.independentLink {Y : Type} [DecidableEq Y] [Fintype Y] {S : Token47.Pick Y} (h : Token47.Covers S)
+  (hi : S.right = Token47.inner S) {v : Y} (hv : v ∈ (Token47.zeros S)ᶜ) :
+  Token47.pairs (Token47.linkZ S v) ⊆ Token47.pairs (Token47.zeros S) \ Token47.deep S
+'Token47.independentLink' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.excludeSeven {Y : Type} [DecidableEq Y] [Fintype Y] {S : Token47.Pick Y} (h : Token47.Covers S)
+  (hm : Fintype.card Y = 7) (hz : (Token47.zeros S).card = 5) (hb : Token47.doubleExtra S = 1)
+  (hh : (Token47.holes S).card = 13) (hd : S.right.card = 4) (hu : (Token47.inner S).card = 4)
+  (ha : 7 ≤ (Token47.deep S).card) (ha' : (Token47.deep S).card ≤ 8) : False
+'Token47.excludeSeven' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.toLayers {Y : Type} [DecidableEq Y] {S : Token47.Pick Y} {D : Finset (Token47.Cell Y)}
+  (r : Token47.Represents S D) (h : Token47.Dominates D) : Token47.Covers S
+'Token47.toLayers' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.fromLayers {Y : Type} [DecidableEq Y] {S : Token47.Pick Y} {D : Finset (Token47.Cell Y)}
+  (r : Token47.Represents S D) (h : Token47.Covers S) : Token47.Dominates D
+'Token47.fromLayers' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.layers_iff {Y : Type} [DecidableEq Y] {S : Token47.Pick Y} {D : Finset (Token47.Cell Y)}
+  (r : Token47.Represents S D) : Token47.Dominates D ↔ Token47.Covers S
+'Token47.layers_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.small {m z b c d u r h a t : ℕ} (L : Token47.Ledger m z b c d u r h a t) (lo : 3 ≤ m) (hi : m ≤ 7) :
+  Token47.answer m + h + z ≤ Token47.P m + m + d + r + b + c
+'Token47.small' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.localIncidence {Y : Type} [DecidableEq Y] [Fintype Y] {S : Token47.Pick Y} (l : Token47.Legal S)
+  (h : Token47.Covers S) (hr : Token47.extra S = 0) {v : Y} (hv : v ∈ Token47.zeros S) :
+  (Token47.zeros S).card + (Token47.inner S).card ≤ 1 + S.right.card + 2 * Token47.deg (Token47.inner S) v
+'Token47.localIncidence' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.localBound {Y : Type} [DecidableEq Y] [Fintype Y] {S : Token47.Pick Y} (l : Token47.Legal S)
+  (h : Token47.Covers S) (hr : Token47.extra S = 0) :
+  (Token47.zeros S).card * (((Token47.zeros S).card + (Token47.inner S).card - S.right.card) / 2) ≤
+    3 * (Token47.inner S).card
+'Token47.localBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.needTwo {Y : Type} [DecidableEq Y] [Fintype Y] {S : Token47.Pick Y} (h : Token47.Covers S)
+  (hc : S.top.toNat = 0) {v : Y} (hv : v ∈ Token47.zeros S) : 2 ≤ ∑ e ∈ Token47.stars v, (S.A e).card
+'Token47.needTwo' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.degreeCharge {Y : Type} [DecidableEq Y] [Fintype Y] {S : Token47.Pick Y} (h : Token47.Covers S)
+  (hc : S.top.toNat = 0) {v : Y} (hv : v ∈ Token47.zeros S) :
+  2 + Token47.deg (Token47.holes S) v ≤ Fintype.card Y - 1 + Token47.incidentExtra S v
+'Token47.degreeCharge' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.extraTwice {Y : Type} [DecidableEq Y] [Fintype Y] (S : Token47.Pick Y) :
+  ∑ v, Token47.incidentExtra S v = 2 * Token47.extra S
+'Token47.extraTwice' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.degZerosLower {Y : Type} [DecidableEq Y] [Fintype Y] (S : Token47.Pick Y) :
+  (Token47.holes S).card + (Token47.deep S).card ≤
+    ∑ v ∈ Token47.zeros S, Token47.deg (Token47.holes S) v + (Token47.far S).card
+'Token47.degZerosLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.mixedBound {Y : Type} [DecidableEq Y] [Fintype Y] {S : Token47.Pick Y} (h : Token47.Covers S)
+  (hc : S.top.toNat = 0) (hm : 3 ≤ Fintype.card Y) :
+  (Token47.deep S).card + (Token47.holes S).card ≤
+    (Token47.zeros S).card * (Fintype.card Y - 3) + 2 * Token47.extra S +
+      Token47.P (Fintype.card Y - (Token47.zeros S).card)
+'Token47.mixedBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.singleDiff {Y : Type} [DecidableEq Y] (s t : Finset Y) :
+  (∃ y, symmDiff s t = {y}) ↔ Token47.Up s t ∨ Token47.Up t s
+'Token47.singleDiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.adjSides {Y : Type} [DecidableEq Y] {p q : Token47.Cell Y} :
+  Token47.Adj p q ↔
+    (Token47.Up (Finset.toLeft p) (Finset.toLeft q) ∨ Token47.Up (Finset.toLeft q) (Finset.toLeft p)) ∧
+      (Token47.Up (Finset.toRight p) (Finset.toRight q) ∨ Token47.Up (Finset.toRight q) (Finset.toRight p))
+'Token47.adjSides' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.adjComm {Y : Type} [DecidableEq Y] (p q : Token47.Cell Y) : Token47.Adj p q ↔ Token47.Adj q p
+'Token47.adjComm' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.noLoop {Y : Type} [DecidableEq Y] {V : Finset Y} {E : Finset (Finset Y)} (hE : E ⊆ Token47.pairs V) {x y : Y}
+  (h : {x, y} ∈ E) : x ≠ y
+'Token47.noLoop' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.incidentRep {Y : Type} [DecidableEq Y] {e : Finset Y} {x : Y} (he : e.card = 2) (hx : x ∈ e) :
+  ∃ y, x ≠ y ∧ e = {x, y}
+'Token47.incidentRep' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.mem_nbr {Y : Type} [DecidableEq Y] {V : Finset Y} {E : Finset (Finset Y)} {x y : Y} :
+  y ∈ Token47.nbr V E x ↔ y ∈ V ∧ {x, y} ∈ E
+'Token47.mem_nbr' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.nbrCard {Y : Type} [DecidableEq Y] {V : Finset Y} {E : Finset (Finset Y)} (hE : E ⊆ Token47.pairs V) (x : Y) :
+  (Token47.nbr V E x).card = Token47.deg E x
+'Token47.nbrCard' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.pairDegree {Y : Type} [DecidableEq Y] {Q : Finset Y} {v : Y} (hv : v ∈ Q) :
+  Token47.deg (Token47.pairs Q) v = Q.card - 1
+'Token47.pairDegree' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.triangleThrough {Y : Type} [DecidableEq Y] {V : Finset Y} {E : Finset (Finset Y)} (hE : E ⊆ Token47.pairs V)
+  (v : Y) :
+  ∑ e ∈ Token47.through E v, Token47.codeg (Token47.triangles V E) e = 2 * Token47.deg (Token47.triangles V E) v
+'Token47.triangleThrough' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.triFrom {Y : Type} [DecidableEq Y] {V : Finset Y} {E : Finset (Finset Y)} (hE : E ⊆ Token47.pairs V) {x y z : Y}
+  (hx : {x, y} ∈ E) (hy : {x, z} ∈ E) (hz : {y, z} ∈ E) : {x, y, z} ∈ Token47.triangles V E
+'Token47.triFrom' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.commonBound {Y : Type} [DecidableEq Y] {V : Finset Y} {E : Finset (Finset Y)} (hE : E ⊆ Token47.pairs V)
+  {x y : Y} (h : {x, y} ∈ E) :
+  (Token47.nbr V E x ∩ Token47.nbr V E y).card ≤ Token47.codeg (Token47.triangles V E) {x, y}
+'Token47.commonBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.edgeLower {Y : Type} [DecidableEq Y] {V : Finset Y} {E : Finset (Finset Y)} (hE : E ⊆ Token47.pairs V)
+  {e : Finset Y} (he : e ∈ E) : ∑ v ∈ e, Token47.deg E v ≤ Token47.codeg (Token47.triangles V E) e + V.card
+'Token47.edgeLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.pull_pack {Y : Type} [DecidableEq Y] [Fintype Y] (S : Token47.Pick Y) (hl : Token47.Legal S) :
+  (Token47.Pull (Token47.Pack S)).right = S.right ∧
+    (∀ (e : Finset Y), e.card = 2 → (Token47.Pull (Token47.Pack S)).A e = S.A e) ∧
+      (Token47.Pull (Token47.Pack S)).B = S.B ∧ (Token47.Pull (Token47.Pack S)).top = S.top
+'Token47.pull_pack' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.dominates_pack_iff {Y : Type} [DecidableEq Y] [Fintype Y] (S : Token47.Pick Y) (hl : Token47.Legal S) :
+  Token47.Dominates (Token47.Pack S) ↔ Token47.Covers S
+'Token47.dominates_pack_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.pulled {Y : Type} [DecidableEq Y] [Fintype Y] {D : Finset (Token47.Cell Y)} (h : Token47.Dominates D) :
+  Token47.Represents (Token47.Pull D) D
+'Token47.pulled' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.memPack {Y : Type} [DecidableEq Y] [Fintype Y] (S : Token47.Pick Y) (p : Token47.Cell Y) :
+  p ∈ Token47.Pack S ↔
+    (∃ Q ∈ S.right, Token47.zero Q = p) ∨
+      (∃ e, e.card = 2 ∧ ∃ i ∈ S.A e, Token47.one i e = p) ∨
+        (∃ v, ∃ j ∈ S.B v, Token47.two j v = p) ∨ S.top = true ∧ p = Token47.three Y
+'Token47.memPack' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.packed {Y : Type} [DecidableEq Y] [Fintype Y] (S : Token47.Pick Y) (hl : Token47.Legal S) :
+  Token47.Represents S (Token47.Pack S)
+'Token47.packed' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.pack_eq {Y : Type} [DecidableEq Y] [Fintype Y] (S : Token47.Pick Y) {D : Finset (Token47.Cell Y)}
+  (r : Token47.Represents S D) : Token47.Pack S = D
+'Token47.pack_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.pack0_card {Y : Type} [DecidableEq Y] (S : Token47.Pick Y) : (Token47.pack0 S).card = S.right.card
+'Token47.pack0_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.pack1_card {Y : Type} [DecidableEq Y] [Fintype Y] (S : Token47.Pick Y) :
+  (Token47.pack1 S).card = ∑ e ∈ Token47.pairs Finset.univ, (S.A e).card
+'Token47.pack1_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.pack2_card {Y : Type} [DecidableEq Y] [Fintype Y] (S : Token47.Pick Y) :
+  (Token47.pack2 S).card = ∑ v, (S.B v).card
+'Token47.pack2_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.pack3_card {Y : Type} (S : Token47.Pick Y) : (Token47.pack3 S).card = S.top.toNat
+'Token47.pack3_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.pack_card {Y : Type} [DecidableEq Y] [Fintype Y] (S : Token47.Pick Y) : (Token47.Pack S).card = Token47.cost S
+'Token47.pack_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.pull_cost {Y : Type} [DecidableEq Y] [Fintype Y] {D : Finset (Token47.Cell Y)} (h : Token47.Dominates D) :
+  Token47.cost (Token47.Pull D) = D.card
+'Token47.pull_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.covering {A B : Type} [DecidableEq A] (s miss : Finset A) (T : Finset B) (block : B → Finset A)
+  (h : ∀ e ∈ s, e ∈ miss ∨ ∃ Q ∈ T, e ∈ block Q) : s.card ≤ miss.card + ∑ Q ∈ T, (block Q).card
+'Token47.covering' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.countBy {A B : Type} [DecidableEq A] (s : Finset A) (T : Finset B) (block : B → Finset A)
+  (h : ∀ e ∈ s, ∃ Q ∈ T, e ∈ block Q) : s.card ≤ ∑ Q ∈ T, (block Q).card
+'Token47.countBy' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.pairIntersect {Y : Type} [DecidableEq Y] (U Q : Finset Y) :
+  Token47.within (Token47.pairs U) Q = Token47.pairs (Q ∩ U)
+'Token47.pairIntersect' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.interSmall {Y : Type} [DecidableEq Y] {Q U : Finset Y} (hc : Q.card = 3) (hs : ¬Q ⊆ U) : (Q ∩ U).card ≤ 2
+'Token47.interSmall' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.Psmall {n : ℕ} (h : n ≤ 2) : Token47.P n ≤ 1
+'Token47.Psmall' depends on axioms: [propext]
+Token47.intCharge {Y : Type} [DecidableEq Y] {Q : Finset Y} (hc : Q.card = 3) (U : Finset Y) :
+  (Token47.within (Token47.pairs U) Q).card ≤ 1 + if Q ⊆ U then 2 else 0
+'Token47.intCharge' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.missed_le {Y : Type} [DecidableEq Y] [Fintype Y] {S : Token47.Pick Y} (h : Token47.Covers S) :
+  2 * (Token47.missed S).card ≤ Token47.extra S
+'Token47.missed_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.noMiss {Y : Type} [DecidableEq Y] [Fintype Y] {S : Token47.Pick Y} (h : Token47.Covers S)
+  (hr : Token47.extra S = 0) {e : Finset Y} (he : e ∈ Token47.pairs (Token47.zeros S)) : ∃ Q ∈ S.right, e ⊆ Q
+'Token47.noMiss' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.innerCharge {Y : Type} [DecidableEq Y] [Fintype Y] {S : Token47.Pick Y} (l : Token47.Legal S) :
+  ∑ Q ∈ S.right, (Token47.within (Token47.pairs (Token47.zeros S)) Q).card ≤ S.right.card + 2 * (Token47.inner S).card
+'Token47.innerCharge' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.pairBound {Y : Type} [DecidableEq Y] [Fintype Y] {S : Token47.Pick Y} (l : Token47.Legal S)
+  (h : Token47.Covers S) :
+  2 * Token47.P (Token47.zeros S).card ≤ 2 * S.right.card + 4 * (Token47.inner S).card + Token47.extra S
+'Token47.pairBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.nonEdgeBound {Y : Type} [DecidableEq Y] [Fintype Y] {S : Token47.Pick Y} (l : Token47.Legal S)
+  (h : Token47.Covers S) :
+  2 * Token47.P (Token47.zeros S).card + 6 * (Token47.forced S).card ≤
+    2 * (Token47.deep S).card + 6 * S.right.card + Token47.extra S
+'Token47.nonEdgeBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.hole_iff {Y : Type} [Fintype Y] {S : Token47.Pick Y} {e : Finset Y} :
+  e ∈ Token47.holes S ↔ e.card = 2 ∧ S.A e = ∅
+'Token47.hole_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.zero_iff {Y : Type} [Fintype Y] {S : Token47.Pick Y} {v : Y} : v ∈ Token47.zeros S ↔ S.B v = ∅
+'Token47.zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.heavy_iff {Y : Type} [Fintype Y] {S : Token47.Pick Y} {v : Y} : v ∈ Token47.heavy S ↔ 2 ≤ (S.B v).card
+'Token47.heavy_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.holes_sub {Y : Type} [Fintype Y] (S : Token47.Pick Y) : Token47.holes S ⊆ Token47.pairs Finset.univ
+'Token47.holes_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.deep_sub {Y : Type} [DecidableEq Y] [Fintype Y] (S : Token47.Pick Y) :
+  Token47.deep S ⊆ Token47.pairs (Token47.zeros S)
+'Token47.deep_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.inner_sub {Y : Type} [DecidableEq Y] [Fintype Y] (S : Token47.Pick Y) : Token47.inner S ⊆ S.right
+'Token47.inner_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.extraCount {A : Type} (F : Finset A) (f : A → ℕ) :
+  ∑ e ∈ F, f e + {e ∈ F | f e = 0}.card = F.card + ∑ e ∈ F, (f e - 1)
+'Token47.extraCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.costIdentity {Y : Type} [Fintype Y] (S : Token47.Pick Y) :
+  Token47.cost S + (Token47.holes S).card + (Token47.zeros S).card =
+    Token47.P (Fintype.card Y) + Fintype.card Y + S.right.card + Token47.extra S + Token47.doubleExtra S + S.top.toNat
+'Token47.costIdentity' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.heavy_le {Y : Type} [Fintype Y] (S : Token47.Pick Y) : (Token47.heavy S).card ≤ Token47.doubleExtra S
+'Token47.heavy_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.allZeroTop {Y : Type} [Fintype Y] {S : Token47.Pick Y} (h : Token47.Covers S)
+  (hz : (Token47.zeros S).card = Fintype.card Y) : S.top.toNat = 1
+'Token47.allZeroTop' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.forced_sub {Y : Type} [DecidableEq Y] [Fintype Y] {S : Token47.Pick Y} (h : Token47.Covers S) :
+  Token47.forced S ⊆ S.right
+'Token47.forced_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.induced_forced {Y : Type} [DecidableEq Y] [Fintype Y] {S : Token47.Pick Y} (h : Token47.Covers S)
+  (U : Finset Y) : Token47.triangles U (Token47.within (Token47.holes S) U) ⊆ Token47.within S.right U
+'Token47.induced_forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.saturated {Y : Type} [Fintype Y] {S : Token47.Pick Y} (h : Token47.Covers S) {e : Finset Y}
+  (he : e ∈ Token47.pairs (Token47.zeros S)) (hn : ¬∃ Q ∈ S.right, e ⊆ Q) : S.A e = Finset.univ
+'Token47.saturated' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.smallLabel (B : Finset Token47.Left) (hb : B.card < 2) : ∃ i, ∀ j ∈ B, i = j
+'Token47.smallLabel' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.crossWitness {Y : Type} [DecidableEq Y] [Fintype Y] {S : Token47.Pick Y} (h : Token47.Covers S) {v w : Y}
+  (hv : v ∈ Token47.zeros S) (hw : w ∉ Token47.heavy S) (he : {v, w} ∈ Token47.holes S) : ∃ Q ∈ S.right, {v, w} ⊆ Q
+'Token47.crossWitness' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.pulledValid {Y : Type} [DecidableEq Y] [Fintype Y] {D : Finset (Token47.Cell Y)}
+  (h : ∀ p ∈ D, Finset.card p = 3) : Token47.Represents (Token47.Pull D) D
+'Token47.pulledValid' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.canonicalLayers {Y : Type} [DecidableEq Y] [Fintype Y] {D : Finset (Token47.Cell Y)}
+  (h : ∀ p ∈ D, Finset.card p = 3) : Token47.Dominates D ↔ Token47.Covers (Token47.Pull D)
+'Token47.canonicalLayers' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.canonicalPack {Y : Type} [DecidableEq Y] [Fintype Y] {D : Finset (Token47.Cell Y)}
+  (h : ∀ p ∈ D, Finset.card p = 3) : Token47.Pack (Token47.Pull D) = D
+'Token47.canonicalPack' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.canonicalCost {Y : Type} [DecidableEq Y] [Fintype Y] {D : Finset (Token47.Cell Y)}
+  (h : ∀ p ∈ D, Finset.card p = 3) : Token47.cost (Token47.Pull D) = D.card
+'Token47.canonicalCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.slack_subset {α : Type} [DecidableEq α] {s u : Finset α} {f g : α → ℕ} (hu : u ⊆ s) (hp : ∀ x ∈ s, f x ≤ g x)
+  {k : ℕ} (h : ∑ x ∈ s, g x ≤ ∑ x ∈ s, f x + k) : ∑ x ∈ u, g x ≤ ∑ x ∈ u, f x + k
+'Token47.slack_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.slack_point {α : Type} [DecidableEq α] {s : Finset α} {f g : α → ℕ} (hp : ∀ x ∈ s, f x ≤ g x) {k : ℕ}
+  (h : ∑ x ∈ s, g x ≤ ∑ x ∈ s, f x + k) {x : α} (hx : x ∈ s) : g x ≤ f x + k
+'Token47.slack_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.sevenRegular {Y : Type} [DecidableEq Y] {V : Finset Y} {E : Finset (Finset Y)} (hE : E ⊆ Token47.pairs V)
+  (hv : V.card = 7) (he : E.card = 14) (ht : (Token47.triangles V E).card ≤ 5) (v : Y) : v ∈ V → Token47.deg E v = 4
+'Token47.sevenRegular' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.strictSeven {Y : Type} [DecidableEq Y] {V : Finset Y} {E : Finset (Finset Y)} (hE : E ⊆ Token47.pairs V)
+  (hv : V.card = 7) (he : E.card = 14) : 6 ≤ (Token47.triangles V E).card
+'Token47.strictSeven' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.linkSub {Y : Type} [DecidableEq Y] [Fintype Y] (S : Token47.Pick Y) (v : Y) :
+  Token47.linkZ S v ⊆ Token47.zeros S
+'Token47.linkSub' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.fanBound {Y : Type} [DecidableEq Y] [Fintype Y] (S : Token47.Pick Y) (v : Y) :
+  (Token47.fan S v).card ≤ (Token47.linkZ S v).card
+'Token47.fanBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.inFan {Y : Type} [DecidableEq Y] [Fintype Y] {S : Token47.Pick Y} {v z : Y} (hz : z ∈ Token47.zeros S)
+  (he : {z, v} ∈ Token47.holes S) : {z, v} ∈ Token47.fan S v
+'Token47.inFan' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.tightSlots {Y : Type} [DecidableEq Y] [Fintype Y] {S : Token47.Pick Y} (l : Token47.Legal S)
+  (h : Token47.Covers S) (hr : Token47.extra S = 0)
+  (ht : Token47.P (Token47.zeros S).card = S.right.card + 2 * (Token47.inner S).card) {Q : Finset Y}
+  (hQ : Q ∈ S.right) : (Token47.within (Token47.pairs (Token47.zeros S)) Q).Nonempty
+'Token47.tightSlots' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.tightNoOuterPair {Y : Type} [DecidableEq Y] [Fintype Y] {S : Token47.Pick Y} (l : Token47.Legal S)
+  (h : Token47.Covers S) (hr : Token47.extra S = 0)
+  (ht : Token47.P (Token47.zeros S).card = S.right.card + 2 * (Token47.inner S).card) {e Q : Finset Y}
+  (he : e ∈ Token47.far S) (hQ : Q ∈ S.right) (hs : e ⊆ Q) : False
+'Token47.tightNoOuterPair' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.tightCut {Y : Type} [DecidableEq Y] [Fintype Y] {S : Token47.Pick Y} (l : Token47.Legal S)
+  (h : Token47.Covers S) (hr : Token47.extra S = 0)
+  (ht : Token47.P (Token47.zeros S).card = S.right.card + 2 * (Token47.inner S).card) (hc : (Token47.zeros S)ᶜ.card = 2)
+  (he : 0 < (Token47.far S).card) : (Token47.across S).card ≤ (Token47.zeros S).card
+'Token47.tightCut' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.excludeSix {Y : Type} [DecidableEq Y] [Fintype Y] {S : Token47.Pick Y} (l : Token47.Legal S)
+  (h : Token47.Covers S) (hm : Fintype.card Y = 6) (hz : (Token47.zeros S).card = 4) (hb : Token47.doubleExtra S = 0)
+  (hh : (Token47.holes S).card = 10) (hd : S.right.card = 4) (hu : (Token47.inner S).card = 1)
+  (hr : Token47.extra S = 0) (ha : (Token47.deep S).card = 3) : False
+'Token47.excludeSix' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.endsLegal (m : ℕ) : Token47.Legal (Token47.ends m)
+'Token47.endsLegal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.endsCover (m : ℕ) (hm : 3 ≤ m) : Token47.Covers (Token47.ends m)
+'Token47.endsCover' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.endsCard (m : ℕ) : Token47.cost (Token47.ends m) = m.choose 3 + 1
+'Token47.endsCard' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.fiveLegal : Token47.Legal Token47.five
+'Token47.fiveLegal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.fiveCovers : Token47.Covers Token47.five
+'Token47.fiveCovers' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.fiveCard : Token47.cost Token47.five = 8
+'Token47.fiveCard' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.upper (m : ℕ) (hm : 3 ≤ m) : ∃ D, Token47.Dominates D ∧ D.card = Token47.answer m
+'Token47.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.minimum (m : ℕ) (hm : 3 ≤ m) :
+  IsLeast
+    {n |
+      ∃ D,
+        (∀ p ∈ D, p.card = 3) ∧
+          (∀ (p : Finset (Fin 3 ⊕ Fin m)), p.card = 3 → p ∈ D ∨ ∃ q ∈ D, ∃ i v, symmDiff p q = {Sum.inl i, Sum.inr v}) ∧
+            D.card = n}
+    (if m = 3 then 2 else if m = 4 then 5 else if m = 5 then 8 else (m + 1) ^ 2 / 4)
+'Token47.minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.even_value (q : ℕ) (hq : 3 ≤ q) : Token47.answer (2 * q) = q * (q + 1)
+'Token47.even_value' depends on axioms: [propext, Quot.sound]
+Token47.odd_value (q : ℕ) (hq : 3 ≤ q) : Token47.answer (2 * q + 1) = (q + 1) ^ 2
+'Token47.odd_value' depends on axioms: [propext, Quot.sound]
+Token47.exceptions : Token47.answer 3 = 2 ∧ Token47.answer 4 = 5 ∧ Token47.answer 5 = 8
+'Token47.exceptions' depends on axioms: [propext]
+Token47.degreeTotal {Y : Type} [DecidableEq Y] {V : Finset Y} {E : Finset (Finset Y)} (hE : E ⊆ Token47.pairs V) :
+  ∑ v ∈ V, Token47.deg E v = 2 * E.card
+'Token47.degreeTotal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.squareUpper {Y : Type} [DecidableEq Y] {V : Finset Y} {E : Finset (Finset Y)} (hE : E ⊆ Token47.pairs V) :
+  ∑ v ∈ V, Token47.deg E v * Token47.deg E v ≤ 3 * (Token47.triangles V E).card + V.card * E.card
+'Token47.squareUpper' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.pointSquare (q g : ℕ) : (2 * q + 1) * g ≤ g * g + q * (q + 1)
+'Token47.pointSquare' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.squareLower {Y : Type} [DecidableEq Y] {V : Finset Y} {E : Finset (Finset Y)} (hE : E ⊆ Token47.pairs V)
+  (q : ℕ) : (2 * q + 1) * (2 * E.card) ≤ ∑ v ∈ V, Token47.deg E v * Token47.deg E v + V.card * (q * (q + 1))
+'Token47.squareLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.Kidentity (n : ℕ) :
+  Token47.K n + n = 2 * (2 * (n / 2) + 1) ∧ Token47.K n * Token47.M n = n * (n / 2 * (n / 2 + 1))
+'Token47.Kidentity' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.trianglesBound {Y : Type} [DecidableEq Y] {V : Finset Y} {E : Finset (Finset Y)} (hE : E ⊆ Token47.pairs V) :
+  Token47.K V.card * E.card ≤ 3 * (Token47.triangles V E).card + Token47.K V.card * Token47.M V.card
+'Token47.trianglesBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Token47.weakBound {Y : Type} [DecidableEq Y] {V : Finset Y} {E : Finset (Finset Y)} (hE : E ⊆ Token47.pairs V) :
+  E.card ≤ Token47.M V.card + (Token47.triangles V E).card
+'Token47.weakBound' depends on axioms: [propext, Classical.choice, Quot.sound]
